@@ -1,0 +1,66 @@
+{
+  "Rice": {
+    "season": ["Jun-Nov", "Dec-Mar"],
+    "water": "high",
+    "soil": "clay loam",
+    "avg_yield_per_acre": 1200,
+    "avg_price_per_quintal": 2200,
+    "common_diseases": ["Blast", "Brown spot", "Sheath blight"]
+  },
+  "Sugarcane": {
+    "season": ["Jan-Mar"],
+    "water": "high",
+    "soil": "deep loam",
+    "avg_yield_per_acre": 35000,
+    "avg_price_per_quintal": 290,
+    "common_diseases": ["Red rot", "Smut", "Wilt"]
+  },
+  "Cotton": {
+    "season": ["Jun-Aug"],
+    "water": "medium",
+    "soil": "black cotton soil",
+    "avg_yield_per_acre": 400,
+    "avg_price_per_quintal": 6500,
+    "common_diseases": ["Bollworm", "Leaf curl", "Alternaria"]
+  },
+  "Banana": {
+    "season": ["year-round"],
+    "water": "high",
+    "soil": "rich loam",
+    "avg_yield_per_acre": 12000,
+    "avg_price_per_quintal": 1200,
+    "common_diseases": ["Panama wilt", "Sigatoka", "Bunchy top"]
+  },
+  "Turmeric": {
+    "season": ["Jun-Jul"],
+    "water": "medium",
+    "soil": "sandy loam",
+    "avg_yield_per_acre": 2500,
+    "avg_price_per_quintal": 8000,
+    "common_diseases": ["Rhizome rot", "Leaf blotch"]
+  },
+  "Groundnut": {
+    "season": ["Jun-Jul", "Dec-Jan"],
+    "water": "low",
+    "soil": "sandy loam",
+    "avg_yield_per_acre": 600,
+    "avg_price_per_quintal": 5500,
+    "common_diseases": ["Tikka", "Collar rot", "Stem rot"]
+  },
+  "Maize": {
+    "season": ["Jun-Jul", "Nov-Dec"],
+    "water": "medium",
+    "soil": "well-drained",
+    "avg_yield_per_acre": 1800,
+    "avg_price_per_quintal": 1800,
+    "common_diseases": ["Blight", "Smut", "Rust"]
+  },
+  "Tomato": {
+    "season": ["Jun-Sep", "Dec-Feb"],
+    "water": "medium",
+    "soil": "sandy loam",
+    "avg_yield_per_acre": 8000,
+    "avg_price_per_quintal": 1500,
+    "common_diseases": ["Early blight", "Mosaic virus", "Wilt"]
+  }
+}

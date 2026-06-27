@@ -1,0 +1,21 @@
+# Sensitive keys and local configuration
+.env
+.env.local
+.env.production
+.env.development
+.env.staging
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+env/
+.env/
+
+# IDE / System files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

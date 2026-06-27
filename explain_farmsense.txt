@@ -1,0 +1,147 @@
+# FarmSense AI Project Overview
+
+## 1. Project Structure
+```
+farmsense/
+├─ app.py                     # Main Gradio UI entry point
+├─ .env                       # Environment variables (API keys)
+├─ .env.example               # Template for .env
+├─ README.md                  # Project description & usage
+├─ explain_farmsense.txt       # This document (auto‑generated)
+├─ agents/
+│   ├─ planner.py             # PlannerAgent (ReAct loop, routing)
+│   ├─ soil_agent.py          # SoilAgent (queries soil DB)
+│   ├─ debate.py              # DebateAgent (conflict resolution)
+│   ├─ alert_agent.py         # AlertAgent (WhatsApp alerts)
+│   └─ ... (other specialist agents)
+├─ utils/
+│   ├─ formatter.py           # Build markdown report
+│   ├─ tts.py                 # Text‑to‑speech generation
+│   ├─ stt.py                 # Speech‑to‑text transcription
+│   ├─ llm_router.py          # Chooses active LLM (Gemini / Claude)
+│   └─ security.py            # Rate‑limiting helper
+├─ data/
+│   ├─ districts.json         # District list for Tamil Nadu
+│   └─ crops.json             # Crop list
+└─ tests/ (optional)
+```
+
+## 2. Core Workflow (Top‑to‑Bottom)
+1. **Startup (`app.py`)
+   - Loads environment variables via `dotenv` (`load_dotenv(override=True)`).
+   - Determines **LIVE** vs **DEMO** mode and renders a badge in the header:
+     - Live: `🟢 LIVE MODE – Powered by Gemini 1.5 Pro`
+     - Demo: `🟡 DEMO MODE – Using Mock AI Responses`
+   - Instantiates the **AgentBus** and all agents (`PlannerAgent`, `DebateAgent`, `AlertAgent`).
+2. **User Interaction (Gradio UI)**
+   - Select *District*, *Crop*, *Acres*, *Language*.
+   - Optionally upload an image or record voice.
+   - Click **Ask FarmSense AI**.
+3. **`run_analysis` (app.py)**
+   - **Rate limiting** – checks client IP via `utils.security.rate_limiter`.
+   - **Input sanitisation** – cleans the text query.
+   - **Voice transcription** – if an audio clip is supplied, `utils.stt.transcribe_audio` creates a question.
+   - **Proactive alerts** – `AlertAgent.check_and_alert` runs before any reasoning.
+   - **PlannerAgent ReAct loop** – orchestrates specialist agents:
+     * `WeatherAgent` (Open‑Meteo)
+     * `DiseaseAgent` (Gemini Vision)
+     * `MarketAgent` (Gemini Search grounding)
+     * `SoilAgent` (regional soil DB + Gemini)
+   - The loop streams **thought → action → observation** lines to the UI.
+4. **DebateAgent**
+   - Takes the `PlannerAgent` trace, detects conflicting advice, votes, and produces a unified recommendation.
+5. **Report Building**
+   - `utils.formatter.build_report` assembles markdown with:
+     * Weather outlook, disease risk, market signal, soil advice.
+     * Financial impact (₹ savings per acre).
+   - If the user chose Tamil, the report is translated via `formatter.translate_to_tamil`.
+6. **Text‑to‑Speech**
+   - `utils.tts.generate_farming_audio` creates an `.mp3` file.
+   - The audio component is displayed with a **play button** (styled via CSS).    
+7. **Metrics & UI Updates**
+   - Metric cards show savings, health, market signal, confidence.
+   - The final markdown is rendered in the **Farm Report** panel.
+   - Any generated audio path is fed to an `<audio>` element (responsive, rounded).    
+8. **Proactive Alerts (WhatsApp)**
+   - `AlertAgent` can push a WhatsApp message with a short preview of the advice.
+   - The preview appears in the **Proactive Alerts** tab.
+
+## 3. API Keys & Modes
+| Variable               | Meaning                                 | Effect on UI |
+|------------------------|----------------------------------------|--------------|
+| `GOOGLE_API_KEY`       | Gemini API key                         | Enables **LIVE** mode (Gemini) |
+| `ANTHROPIC_API_KEY`    | Claude API key                         | Enables **LIVE** mode (Claude) |
+| *none*                 | No keys → fallback to mocked responses | **DEMO MODE** badge shown |
+
+The badge logic resides in `app.py` (lines 937‑940):
+```python
+if GOOGLE_API_KEY or ANTHROPIC_API_KEY:
+    badge_html = '<span class="demo-badge">🟢 LIVE MODE<br/>Powered by Gemini 1.5 Pro</span>'
+else:
+    badge_html = '<span class="demo-badge">🟡 DEMO MODE<br/>Using Mock AI Responses</span>'
+```
+
+## 4. Messaging & Visual Design
+- **Header** – green gradient background, white title, badge on the right.
+- **Tabs** – custom CSS with rounded corners, hover effects.
+- **Cards** – white background, green borders, subtle shadows for depth.
+- **Audio** – `<audio>` element with rounded corners, full‑width.
+- **Demo badge** – styled via `.demo-badge` (background: `#fef3c7`, text dark amber).
+- **Live badge** – green gradient (`#10b981` → `#34d399`).
+- **Micro‑animations** – fade‑in for rows, hover lifts on cards, button transforms.
+
+## 5. Important Files (excerpt)
+### `app.py` (key sections)
+```python
+import os
+from dotenv import load_dotenv
+load_dotenv(override=True)
+
+# API‑key handling & badge creation
+if GOOGLE_API_KEY or ANTHROPIC_API_KEY:
+    badge_html = '<span class="demo-badge">🟢 LIVE MODE<br/>Powered by Gemini 1.5 Pro</span>'
+else:
+    badge_html = '<span class="demo-badge">🟡 DEMO MODE<br/>Using Mock AI Responses</span>'
+```
+### `agents/planner.py`
+- Loads `google.adk` and defines `PlannerAgent` with a **ReAct** loop.
+- Uses `llm_router.get_active_llm()` to pick the appropriate LLM.
+### `utils/llm_router.py`
+- Exposes `GOOGLE_API_KEY`, `ANTHROPIC_API_KEY` and `get_active_llm()`.
+- Returns `gemini-1.5-pro` when the Gemini key is present, otherwise `claude-3-5-sonnet-latest`.
+### `utils/formatter.py`
+- Functions: `build_report`, `translate_to_tamil`.
+- Formats markdown with proper headings, tables, and emojis.
+### `utils/tts.py`
+- Calls Google TTS (or a local fallback) to generate an audio file stored under `outputs/tts/`.
+
+## 6. Running the Project
+```bash
+# 1. Install dependencies
+pip install -r requirements.txt   # includes gradio, python‑dotenv, google‑adk, etc.
+
+# 2. Create .env (copy from .env.example)
+#    Set GOOGLE_API_KEY=your_gemini_key   (or ANTHROPIC_API_KEY)
+
+# 3. Start the UI
+python app.py   # Gradio will serve at http://localhost:7860
+```
+- When the API key is present you will see **🟢 LIVE MODE** in the header and the system will call the real Gemini/Claude models.
+- Without a key the UI shows **🟡 DEMO MODE** and the agents return mocked sample data.
+
+## 7. Typical Interaction Flow (Example)
+1. Choose *District*: **Thanjavur**, *Crop*: **Rice**, *Acres*: **2**.
+2. Click **Ask FarmSense AI**.
+3. UI streams:
+   - `🔍 AlertAgent scanning…`
+   - `🧠 PlannerAgent starting ReAct loop…`
+   - Thoughts, actions (e.g., "🌤️ WeatherAgent", "🔬 DiseaseAgent"), observations.
+   - `🗳️ RUNNING DEBATE AGENT…` – conflict resolution.
+   - Final markdown report appears with savings, health, market signal.
+   - Audio button appears; click to listen.
+4. If a phone number was supplied, WhatsApp alert is sent automatically.
+
+---
+**That’s the full top‑to‑bottom overview of the FarmSense AI project, its file layout, API handling, messaging, and UI flow.**
+
+*The file `explain_farmsense.txt` now contains this documentation.*

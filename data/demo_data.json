@@ -1,0 +1,66 @@
+{
+  "weather_coimbatore": {
+    "temperature": 31,
+    "humidity": 78,
+    "wind_speed": 12,
+    "rain_48h": 45,
+    "description": "Partly cloudy with moderate rain expected in 48 hours",
+    "forecast": [
+      {"day": "Today", "temp": 31, "rain_mm": 5, "condition": "Partly cloudy"},
+      {"day": "Tomorrow", "temp": 29, "rain_mm": 25, "condition": "Overcast"},
+      {"day": "Day 3", "temp": 28, "rain_mm": 45, "condition": "Heavy rain"},
+      {"day": "Day 4", "temp": 30, "rain_mm": 10, "condition": "Clearing"},
+      {"day": "Day 5", "temp": 32, "rain_mm": 2, "condition": "Sunny"}
+    ]
+  },
+  "market_rice": {
+    "crop": "Rice",
+    "current_price": 2350,
+    "prev_price": 2200,
+    "trend": "rising",
+    "trend_pct": 6.8,
+    "recommendation": "HOLD",
+    "mandi": "Coimbatore APMC"
+  },
+  "soil_advice": {
+    "district": "Coimbatore",
+    "crop": "Rice",
+    "npk_status": {"N": "low", "P": "medium", "K": "high"},
+    "soil_moisture": "adequate",
+    "ph": 6.2,
+    "recommendation": "Apply Urea 50kg/acre within 7 days. Soil pH optimal for Rice.",
+    "season_fit": "Excellent — peak season (Jun-Nov) for Rice in this region"
+  },
+  "disease_analysis": {
+    "disease_detected": "Rice Blast",
+    "severity": "Moderate",
+    "confidence": 0.87,
+    "affected_area_pct": 35,
+    "treatment": "Apply Tricyclazole @ 0.6g/L water. Remove infected plants immediately.",
+    "spread_risk": "High if untreated within 48 hours"
+  },
+  "impact_data": {
+    "revenue_if_followed": 52800,
+    "loss_if_ignored": 18400,
+    "net_benefit": 18400,
+    "per_acre_benefit": 9200,
+    "headline": "Save Rs 18,400 by acting within 48 hours",
+    "payback": "Benefit realized at current harvest season"
+  },
+  "alerts": [
+    {
+      "alert_type": "URGENT",
+      "title": "Heavy Rain in 48 Hours — Act Now",
+      "message": "45mm rain forecast. Delay fertilizer application to avoid washout and financial loss.",
+      "action": "Hold fertilizer for 3 days, cover harvested grain immediately",
+      "estimated_impact": 12400
+    },
+    {
+      "alert_type": "OPPORTUNITY",
+      "title": "Rice Price Rising — Consider Selling",
+      "message": "Mandi price up 6.8% this week. Favorable window to sell stored grain.",
+      "action": "Contact Coimbatore APMC — price at Rs 2,350/quintal",
+      "estimated_impact": 8500
+    }
+  ]
+}
